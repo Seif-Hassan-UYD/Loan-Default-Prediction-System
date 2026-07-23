@@ -107,39 +107,34 @@ st.dataframe(
 # Prediction Button
 # ============================================
 
+# ============================================
+# Prediction Button (Direct Model Inference)
+# ============================================
+
 if st.button(
     "🔍 Analyze Application",
     use_container_width=True,
     type="primary"
 ):
 
+    # 1. التوقع المباشر من الموديل بدلاً من requests.post
+    prediction = model.predict(input_df)[0]
     
-    response = requests.post(
+    try:
+        prediction_proba = model.predict_proba(input_df)[0]
+    except AttributeError:
+        prediction_proba = None
 
-    "http://127.0.0.1:8000/predict",
-
-    json=input_df.iloc[0].to_dict()
-
-)
-
-    result = response.json()
-
-    prediction = result["prediction"]
-
-    prediction_proba = [1-result["probability"], result["probability"]]
-
-
+    # 2. عرض النتائج والتوصيات
     display_prediction_results(
         prediction,
         prediction_proba
     )
 
-
     generate_ai_recommendation(
         input_df,
         prediction
     )
-
 
 # ============================================
 # Footer
